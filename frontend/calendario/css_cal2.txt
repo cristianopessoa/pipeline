@@ -1,0 +1,90 @@
+/* --- Estilos para a Visão Geral em Blocos --- */
+
+.analyst-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+  gap: 20px;
+}
+
+.analyst-card {
+  border: 1px solid #e9ecef;
+  border-radius: 8px;
+  padding: 20px;
+  background-color: #fff;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+  transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+}
+
+.analyst-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.analyst-header {
+  border-bottom: 2px solid #f0f0f0;
+  padding-bottom: 10px;
+  margin-bottom: 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.analyst-name {
+  font-size: 1.1em;
+  font-weight: 600;
+  color: #343a40;
+  margin: 0;
+}
+
+.day-schedule {
+  margin-bottom: 15px;
+}
+
+.day-title {
+  font-size: 0.9em;
+  font-weight: bold;
+  color: #6c757d;
+  margin-bottom: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.time-block {
+  padding: 10px;
+  border-radius: 6px;
+  margin-bottom: 8px;
+  min-height: 40px; /* Garante que o bloco tenha altura mesmo vazio */
+}
+
+.morning-block {
+  background-color: #e9ecef; /* Cinza mais claro */
+  border-left: 4px solid #ced4da;
+}
+
+.afternoon-block {
+  background-color: #dee2e6; /* Cinza médio */
+  border-left: 4px solid #adb5bd;
+}
+
+.night-block {
+  background-color: #ced4da; /* Cinza mais escuro */
+  border-left: 4px solid #6c757d;
+}
+
+.slot-button {
+  display: inline-block;
+  background-color: #007bff;
+  color: white;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 0.8em;
+  margin: 3px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.empty-block {
+    color: #adb5bd;
+    font-style: italic;
+    font-size: 0.85em;
+}

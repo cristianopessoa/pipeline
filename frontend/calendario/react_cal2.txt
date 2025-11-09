@@ -1,0 +1,178 @@
+import React, { useState, useEffect } from 'react';
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardBody,
+  Row,
+  Col,
+  FormGroup,
+  Label,
+  Input,
+  Spinner
+} from "reactstrap";
+import api from "services/api.js";
+
+const diasDaSemana = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+
+// Função auxiliar para determinar o bloco de tempo de um horário
+const getTimeBlock = (timeString) => {
+  const hour = parseInt(timeString.split(':')[0]);
+  if (hour >= 8 && hour < 13) return 'morning';
+  if (hour >= 13 && hour < 18) return 'afternoon';
+  if (hour >= 18 && hour < 24) return 'night';
+  return null;
+};
+
+// Função para renderizar os blocos de um dia
+const renderDayBlocks = (schedule) => {
+  if (!schedule || schedule === 'N/A') {
+    return <p className="empty-block">Não disponível</p>;
+  }
+
+  const slots = schedule.split(', ').map(s => s.trim());
+  const morningSlots = [];
+  const afternoonSlots = [];
+  const nightSlots = [];
+
+  slots.forEach(slot => {
+    const block = getTimeBlock(slot.split('-')[0]);
+    if (block === 'morning') morningSlots.push(slot);
+    else if (block === 'afternoon') afternoonSlots.push(slot);
+    else if (block === 'night') nightSlots.push(slot);
+  });
+
+  const renderSlots = (slotList) => {
+    if (slotList.length === 0) return <span className="empty-block">Vazio</span>;
+    return slotList.map((slot, index) => <span key={index} className="slot-button">{slot}</span>);
+  };
+
+  return (
+    <>
+      <div className="time-block morning-block">
+        {renderSlots(morningSlots)}
+      </div>
+      <div className="time-block afternoon-block">
+        {renderSlots(afternoonSlots)}
+      </div>
+      <div className="time-block night-block">
+        {renderSlots(nightSlots)}
+      </div>
+    </>
+  );
+};
+
+function VisaoGeralRecursos() {
+  const [scheduleData, setScheduleData] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [levelFilter, setLevelFilter] = useState('todos');
+  const [dayFilter, setDayFilter] = useState('todos');
+
+  useEffect(() => {
+    const fetchSchedule = async () => {
+      setIsLoading(true);
+      try {
+        const params = new URLSearchParams();
+        if (levelFilter !== 'todos') params.append('level', levelFilter);
+        // O filtro por dia será feito no frontend para simplificar, já que a API traz tudo
+        const response = await api.get(`/schedule/admin?${params.toString()}`);
+        setScheduleData(response.data);
+      } catch (error) {
+        console.error("Erro ao buscar dados da agenda:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchSchedule();
+  }, [levelFilter]); // Removemos dayFilter da dependência para não recarregar a cada mudança de dia
+
+  const filteredData = scheduleData.filter(analyst => {
+    if (dayFilter === 'todos') return true;
+    
+    // Filtra se o analista tem alguma disponibilidade no dia selecionado
+    return analyst.schedule[diasDaSemana.indexOf(dayFilter)] && 
+           analyst.schedule[diasDaSemana.indexOf(dayFilter)] !== 'N/A';
+  });
+
+  return (
+    <>
+      <div className="content">
+        <Row>
+          <Col md="12">
+            <Card>
+              <CardHeader>
+                <CardTitle tag="h4">Visão Geral de Recursos</CardTitle>
+              </CardHeader>
+              <CardBody>
+                {/* Filtros - Mantemos os mesmos */}
+                <Row form>
+                  <Col md={4}>
+                    <FormGroup>
+                      <Label for="levelFilter">Filtrar por Nível</Label>
+                      <Input type="select" id="levelFilter" value={levelFilter} onChange={(e) => setLevelFilter(e.target.value)}>
+                        <option value="todos">Todos</option>
+                        <option value="junior">Junior</option>
+                        <option value="pleno">Pleno</option>
+                        <option value="senior">Senior</option>
+                      </Input>
+                    </FormGroup>
+                  </Col>
+                  <Col md={4}>
+                    <FormGroup>
+                      <Label for="dayFilter">Filtrar por Dia</Label>
+                      <Input type="select" id="dayFilter" value={dayFilter} onChange={(e) => setDayFilter(e.target.value)}>
+                        <option value="todos">Todos</option>
+                        {diasDaSemana.map((dia, index) => (
+                          <option key={index} value={dia}>{dia}</option>
+                        ))}
+                      </Input>
+                    </FormGroup>
+                  </Col>
+                </Row>
+
+                <hr style={{ margin: '20px 0' }} />
+
+                {/* Grid de Cards - A NOVA PARTE */}
+                {isLoading ? (
+                  <div style={{ textAlign: 'center', padding: '50px' }}>
+                    <Spinner style={{ width: '3rem', height: '3rem' }} />
+                  </div>
+                ) : (
+                  <div className="analyst-grid">
+                    {filteredData.map(analyst => (
+                      <div key={analyst.id} className="analyst-card">
+                        <div className="analyst-header">
+                          <h5 className="analyst-name">{analyst.name}</h5>
+                          <span className={`badge badge-${analyst.level === 'senior' ? 'success' : analyst.level === 'pleno' ? 'info' : 'warning'}`}>
+                            {analyst.level}
+                          </span>
+                        </div>
+                        
+                        {diasDaSemana.map((dia, index) => {
+                          // Se um filtro de dia estiver ativo, só renderiza o bloco do dia selecionado
+                          if (dayFilter !== 'todos' && dia !== dayFilter) {
+                            return null;
+                          }
+
+                          return (
+                            <div key={index} className="day-schedule">
+                              <h6 className="day-title">{dia}</h6>
+                              {renderDayBlocks(analyst.schedule[index])}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </CardBody>
+            </Card>
+          </Col>
+        </Row>
+      </div>
+    </>
+  );
+}
+
+export default VisaoGeralRecursos;

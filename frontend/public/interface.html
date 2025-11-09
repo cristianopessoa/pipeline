@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Huawei Template Generator</title>
+    <style>
+      :root { --primary:#2563eb; --bg:#f9fafb; --text:#111827; --muted:#6b7280; }
+      body { margin:0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Helvetica Neue, Arial; background:var(--bg); color:var(--text); }
+      .container { max-width: 1000px; margin: 0 auto; padding: 24px; }
+      .card { background:#fff; border:1px solid #e5e7eb; border-radius:12px; padding:20px; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
+      h1 { font-size: 24px; margin: 0 0 16px; }
+      h2 { font-size: 18px; margin: 20px 0 12px; }
+      .grid { display:grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      .btn { display:inline-flex; align-items:center; gap:8px; background:var(--primary); color:#fff; padding:10px 14px; border-radius:8px; text-decoration:none; }
+      .btn:hover { filter: brightness(0.95); }
+      .muted { color: var(--muted); font-size: 13px; }
+      .section { border-top:1px dashed #e5e7eb; padding-top:12px; margin-top:12px; }
+      .option { border:1px solid #e5e7eb; border-radius:10px; padding:12px; }
+      ul { margin:8px 0 0 18px; }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="card">
+        <h1>Huawei Template Generator</h1>
+        <p class="muted">Gerador automático de templates para switches (acesso/distribuição). Esta versão está integrada ao projeto local.</p>
+
+        <div class="section">
+          <h2>Selecione o Tipo de Template</h2>
+          <div class="grid">
+            <div class="option">
+              <div><strong>Disponível</strong></div>
+              <div class="muted">Template Geral — Configuração completa para switches de acesso e distribuição. Standalone/Stack.</div>
+              <div style="margin-top:10px">
+                <a class="btn" href="#gerar">Gerar Template</a>
+              </div>
+            </div>
+            <div class="option">
+              <div><strong>Em Breve</strong></div>
+              <div class="muted">iFIT Template — Configurações avançadas de monitoramento.</div>
+            </div>
+            <div class="option">
+              <div><strong>Em Breve</strong></div>
+              <div class="muted">Onboarding — Integração inicial e configuração básica.</div>
+            </div>
+            <div class="option">
+              <div><strong>Em Breve</strong></div>
+              <div class="muted">Optimization — Performance e QoS.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section" id="gerar">
+          <h2>Partes do Template</h2>
+          <div class="grid">
+            <div class="option">
+              <strong>Parte 1: Infraestrutura</strong>
+              <ul>
+                <li>Interfaces, VLANs, ACLs básicas</li>
+              </ul>
+            </div>
+            <div class="option">
+              <strong>Parte 2: Serviços</strong>
+              <ul>
+                <li>SNMP, Protocolos, Autenticação</li>
+              </ul>
+            </div>
+            <div class="option">
+              <strong>Parte 3: Interface Security</strong>
+              <ul>
+                <li>NAC, Storm Control, DHCP Snooping</li>
+              </ul>
+            </div>
+            <div class="option">
+              <strong>Template Completo</strong>
+              <ul>
+                <li>Todas as partes unificadas</li>
+              </ul>
+            </div>
+          </div>
+          <div style="margin-top:14px">
+            <a class="btn" href="#processando">Gerar Template</a>
+            <span class="muted" style="margin-left:8px">Protótipo estático — integração com gerador completo pode ser adicionada.</span>
+          </div>
+        </div>
+
+        <div class="section" id="processando">
+          <h2>Gerando Template</h2>
+          <p class="muted">Processando configurações... Esta é uma página estática local. Para integração com gerador dinâmico, adicionaremos scripts aqui.</p>
+        </div>
+      </div>
+    </div>
+  </body>
+  </html>

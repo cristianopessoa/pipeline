@@ -1,0 +1,2 @@
+numero_serie,modelo,hostname,site_codigo,role,status,vrp_version,pat_version,observacoes
+SN123,CE6850,core-sw1,S001,core,ativo,8.180,SPC500,Switch principal
