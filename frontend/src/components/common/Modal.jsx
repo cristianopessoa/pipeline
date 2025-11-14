@@ -62,27 +62,27 @@ const Modal = ({
 
   return (
     <div
-      className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4 overflow-y-auto"
+      className="modal-overlay"
       onClick={handleOutsideClick}
     >
       <div 
-        className={`bg-white rounded-xl shadow-2xl ${sizeClasses[size]} w-full my-8 animate-slide-up`}
+        className={`modal-content ${sizeClasses[size]} max-h-full relative`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-gray-200">
-          <h2 className="text-2xl font-bold text-gray-900">{title}</h2>
+        <div className="flex items-center justify-between p-4 md:p-5 border-b border-gray-200">
+          <h2 className="text-xl font-semibold text-gray-900">{title}</h2>
           <button
             onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 transition-colors p-1 hover:bg-gray-100 rounded-lg"
+            className="text-gray-400 hover:text-gray-900 hover:bg-gray-200 focus:ring-4 focus:outline-none focus:ring-gray-100 rounded-lg text-sm w-8 h-8 inline-flex items-center justify-center"
             aria-label="Fechar modal"
           >
-            <X className="w-6 h-6" />
+            <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Content */}
-        <div className="p-6">
+        <div className="p-4 md:p-5">
           {children}
         </div>
       </div>

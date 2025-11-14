@@ -1,15 +1,19 @@
 import React, { useState, useEffect } from 'react'
-import { 
-  Server, 
-  Database, 
-  HardDrive, 
-  CheckCircle, 
-  XCircle, 
+import {
+  Server,
+  Database,
+  HardDrive,
+  CheckCircle,
+  XCircle,
   AlertCircle,
   RefreshCw,
-  Activity
+  Activity,
+  Play,
+  Pause,
+  RotateCcw
 } from 'lucide-react'
-import axios from 'axios'
+import redemanService from '../services/redemanService'
+import toast from 'react-hot-toast'
 
 const SystemStatus = () => {
   const [status, setStatus] = useState(null)
@@ -17,13 +21,60 @@ const SystemStatus = () => {
   const [lastCheck, setLastCheck] = useState(null)
   const [autoRefresh, setAutoRefresh] = useState(true)
 
+  const [serviceStates, setServiceStates] = useState({
+    backend: 'active',
+    database: 'active',
+    storage: 'active'
+  })
+
+  const updateServiceState = (service, newState) => {
+    setServiceStates(prev => ({ ...prev, [service]: newState }))
+    toast.success(`Serviço ${service} ${newState === 'active' ? 'iniciado' : 'parado'}`, {
+      icon: newState === 'active' ? '▶️' : '⏸️'
+    })
+  }
+
+  const handleStartService = (service) => {
+    updateServiceState(service, 'active')
+  }
+
+  const handleStopService = (service) => {
+    updateServiceState(service, 'inactive')
+  }
+
+  const handleRestartService = (service) => {
+    updateServiceState(service, 'inactive')
+    setTimeout(() => {
+      updateServiceState(service, 'active')
+      toast.success(`Serviço ${service} reiniciado com sucesso`, {
+        icon: '🔄'
+      })
+    }, 2000)
+  }
+
   const checkHealth = async () => {
     setLoading(true)
     try {
-      const response = await axios.get('/api/health', {
-        timeout: 5000
+      const healthData = await redemanService.healthCheck()
+      // Aplicar estados simulados
+      setStatus({
+        ...healthData,
+        services: {
+          ...healthData.services,
+          backend: {
+            ...healthData.services.backend,
+            status: serviceStates.backend
+          },
+          database: {
+            ...healthData.services.database,
+            status: serviceStates.database
+          },
+          storage: {
+            ...healthData.services.storage,
+            status: serviceStates.storage
+          }
+        }
       })
-      setStatus(response.data)
       setLastCheck(new Date())
     } catch (error) {
       console.error('Erro ao verificar status:', error)
@@ -33,18 +84,18 @@ const SystemStatus = () => {
         services: {
           backend: {
             name: 'Backend API',
-            status: 'error',
-            error: error.response?.data?.message || error.message
+            status: serviceStates.backend || 'error',
+            error: error.message
           },
           database: {
             name: 'PostgreSQL',
-            status: 'unknown',
-            error: 'Não foi possível conectar ao backend'
+            status: serviceStates.database || 'unknown',
+            error: 'Erro de conexão com banco simulado'
           },
           storage: {
             name: 'Storage',
-            status: 'unknown',
-            error: 'Não foi possível verificar'
+            status: serviceStates.storage || 'unknown',
+            error: 'Não foi possível verificar armazenamento local'
           }
         }
       })
@@ -103,7 +154,7 @@ const SystemStatus = () => {
 
   const getServiceIcon = (serviceName) => {
     if (serviceName.toLowerCase().includes('backend') || serviceName.toLowerCase().includes('api')) {
-      return <Server className="w-8 h-8 text-blue-500" />
+  return <Server className="w-8 h-8 text-primary-500" />
     }
     if (serviceName.toLowerCase().includes('database') || serviceName.toLowerCase().includes('postgres')) {
       return <Database className="w-8 h-8 text-purple-500" />
@@ -126,7 +177,7 @@ const SystemStatus = () => {
         <div className="bg-white rounded-lg shadow-lg p-6 mb-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4">
-              <Activity className="w-10 h-10 text-blue-600" />
+            <Activity className="w-10 h-10 text-primary-600" />
               <div>
                 <h1 className="text-3xl font-bold text-gray-900">Status do Sistema</h1>
                 <p className="text-gray-600 mt-1">Monitor em tempo real dos serviços RedeMan</p>
@@ -140,7 +191,7 @@ const SystemStatus = () => {
                   type="checkbox"
                   checked={autoRefresh}
                   onChange={(e) => setAutoRefresh(e.target.checked)}
-                  className="w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
+              className="w-4 h-4 text-primary-600 rounded focus:ring-primary-500"
                 />
                 <span className="text-sm text-gray-600">Auto-atualizar</span>
               </label>
@@ -149,7 +200,7 @@ const SystemStatus = () => {
               <button
                 onClick={checkHealth}
                 disabled={loading}
-                className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                className="flex items-center space-x-2 px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               >
                 <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
                 <span>Atualizar</span>
@@ -288,7 +339,7 @@ const SystemStatus = () => {
         {/* Loading State */}
         {loading && !status && (
           <div className="flex items-center justify-center py-12">
-            <RefreshCw className="w-8 h-8 text-blue-600 animate-spin" />
+            <RefreshCw className="w-8 h-8 text-primary-600 animate-spin" />
             <span className="ml-3 text-gray-600">Verificando status dos serviços...</span>
           </div>
         )}

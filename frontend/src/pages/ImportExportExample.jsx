@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Download, Upload, FileDown, Users, Building2, HardDrive, Trash2 } from 'lucide-react';
+import { Download, Upload, FileDown, Users, Building2, HardDrive, Trash2, CalendarDays } from 'lucide-react';
 import DownloadTemplateModal from '../components/ImportExport/DownloadTemplateModal';
 import ImportModal from '../components/ImportExport/ImportModal';
 import { importExportService } from '../services/api';
@@ -9,7 +9,7 @@ import toast from 'react-hot-toast';
  * Página de Exemplo - Sistema Import/Export
  * 
  * Demonstra o uso completo do sistema de importação e exportação
- * para os 3 CRUDs principais: Usuários, Sites e Switches
+ * para os 3 CRUDs principais: Usuários, Sites e Dispositivos
  */
 const ImportExportExample = () => {
   // Estados dos modais
@@ -87,14 +87,25 @@ const ImportExportExample = () => {
       }
     },
     {
-      id: 'switches',
-      label: 'Switches',
-      description: 'Switches Huawei para instalação',
+      id: 'devices',
+label: 'Dispositivos',
+description: 'Dispositivos de rede para instalação',
       icon: HardDrive,
       color: 'purple',
       stats: {
         total: 450,
         estoque: 120,
+      }
+    },
+    {
+      id: 'disponibilidades',
+      label: 'Disponibilidades',
+      description: 'Janela de disponibilidade dos analistas (CSV/JSON)',
+      icon: CalendarDays,
+      color: 'orange',
+      stats: {
+        total: 0,
+        registros: 0,
       }
     },
   ];
@@ -163,6 +174,7 @@ const ImportExportExample = () => {
               blue: 'bg-blue-100 text-blue-600',
               green: 'bg-green-100 text-green-600',
               purple: 'bg-purple-100 text-purple-600',
+              orange: 'bg-orange-100 text-orange-600',
             };
 
             return (
@@ -194,12 +206,13 @@ const ImportExportExample = () => {
                   </div>
                   <div>
                     <div className="text-xs text-gray-500">
-                      {crud.id === 'users' ? 'Ativos' : crud.id === 'agencias' ? 'Concluídas' : 'Estoque'}
+                      {crud.id === 'users' ? 'Ativos' : crud.id === 'agencias' ? 'Concluídas' : crud.id === 'devices' ? 'Estoque' : crud.id === 'disponibilidades' ? 'Registros' : '—'}
                     </div>
                     <div className="text-xl font-bold text-gray-900">
                       {crud.id === 'users' ? crud.stats.ativos : 
                        crud.id === 'agencias' ? crud.stats.concluidas : 
-                       crud.stats.estoque}
+                       crud.id === 'devices' ? crud.stats.estoque :
+                       crud.id === 'disponibilidades' ? crud.stats.registros : 0}
                     </div>
                   </div>
                 </div>

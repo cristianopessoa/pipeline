@@ -8,7 +8,7 @@ import { Clock } from 'lucide-react'
  * @param {Function} onToggleSlot - Callback ao selecionar/desselecionar horário
  * @param {Boolean} readOnly - Modo somente leitura
  */
-const WeeklyCalendar = ({ slots = [], onToggleSlot, readOnly = false }) => {
+const WeeklyCalendar = ({ slots = [], onToggleSlot, readOnly = false, dayFilter = '', timeRange = null }) => {
   const diasDaSemana = [
     { key: 'segunda', label: 'Segunda' },
     { key: 'terca', label: 'Terça' },
@@ -18,15 +18,23 @@ const WeeklyCalendar = ({ slots = [], onToggleSlot, readOnly = false }) => {
     { key: 'sabado', label: 'Sábado' }
   ]
 
-  // Gera horários de 08h às 23h (seg-sex) e 08h às 14h (sab)
+  // Gera horários de 08h às 23h (seg-sex, fim às 23:00) e 08h às 14h (sab, fim às 14:00)
   const gerarHorarios = (dia) => {
     const horarios = []
-    const horaFim = dia === 'sabado' ? 14 : 23
+    const maxStart = dia === 'sabado' ? 13 : 22
     
-    for (let hora = 8; hora <= horaFim; hora++) {
+    for (let hora = 8; hora <= maxStart; hora++) {
+      const inicio = `${hora.toString().padStart(2, '0')}:00`
+      const fimHora = (hora + 1).toString().padStart(2, '0')
+      const fim = `${fimHora}:00`
+      // aplica filtro por faixa de horário, se fornecido
+      const dentroFaixa = !timeRange || !timeRange.inicio || !timeRange.fim
+        ? true
+        : (inicio >= timeRange.inicio && fim <= timeRange.fim)
+      if (!dentroFaixa) continue
       horarios.push({
-        inicio: `${hora.toString().padStart(2, '0')}:00`,
-        fim: `${(hora + 1).toString().padStart(2, '0')}:00`,
+        inicio,
+        fim,
         label: `${hora.toString().padStart(2, '0')}:00`
       })
     }
@@ -111,7 +119,9 @@ const WeeklyCalendar = ({ slots = [], onToggleSlot, readOnly = false }) => {
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-      {diasDaSemana.map(dia => {
+      {diasDaSemana
+        .filter(d => (dayFilter ? d.key === dayFilter : true))
+        .map(dia => {
         const horarios = gerarHorarios(dia.key)
         const periodos = agruparPorPeriodo(horarios, dia.key)
         

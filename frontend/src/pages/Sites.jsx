@@ -4,6 +4,7 @@ import api from '../services/api';
 import DataTable from '../components/common/DataTable';
 import ConfirmDialog from '../components/common/ConfirmDialog';
 import Badge from '../components/common/Badge';
+import ActionButton from '../components/common/ActionButton';
 import SiteForm from '../components/Sites/SiteForm';
 
 export default function Sites() {
@@ -77,7 +78,7 @@ export default function Sites() {
 
   const getTipoBadge = (tipo) => {
     if (tipo === 'core') {
-      return <Badge variant="danger">CORE</Badge>;
+      return <Badge variant="error">CORE</Badge>;
     }
     return <Badge variant="info">NORMAL</Badge>;
   };
@@ -101,16 +102,16 @@ export default function Sites() {
       render: (value) => getTipoBadge(value)
     },
     {
-      key: 'qtd_switches',
+      key: 'qtd_devices',
       label: 'Equipamentos',
       render: (value, site) => (
         <div className="text-sm">
           {site.tipo_site === 'core' ? (
-            <div>Core: {site.qtd_switch_core || 0}</div>
+            <div>Core: {site.qtd_device_core || 0}</div>
           ) : (
             <div>
-              <div>Dist.: {site.qtd_switch_distribuicao || 2}</div>
-              <div>Acesso: {site.qtd_switch_acesso || 2}</div>
+              <div>Dist.: {site.qtd_device_distribuicao || 2}</div>
+              <div>Acesso: {site.qtd_device_acesso || 2}</div>
             </div>
           )}
         </div>
@@ -132,105 +133,109 @@ export default function Sites() {
     }
   ];
 
-  const actions = [
-    {
-      icon: Edit,
-      label: 'Editar',
-      onClick: handleEdit,
-      className: 'text-yellow-600 hover:text-yellow-800'
-    },
-    {
-      icon: Trash2,
-      label: 'Excluir',
-      onClick: handleDelete,
-      className: 'text-red-600 hover:text-red-800'
-    }
-  ];
-
-  // Calcular estatísticas (removido total de switches)
+  // Calcular estatísticas (removido total de devices)
 
   return (
-    <div className="p-6">
-      <div className="mb-6">
-        <div className="flex justify-between items-center">
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900">Gestão de Sites</h1>
-            <p className="text-gray-600 mt-1">
-              Cadastro e gerenciamento de sites normais e core
-            </p>
+    <div className="page-container">
+      <div className="max-w-7xl mx-auto">
+        <div className="page-header">
+          <div className="page-header-title">
+            <Building2 className="page-header-icon" />
+            <h1 className="page-header-text">Gestão de Sites</h1>
           </div>
-          {isFormOpen ? (
-            <button
-              onClick={() => { setIsFormOpen(false); setSelectedSite(null); }}
-              className="flex items-center gap-2 px-4 py-2 bg-gray-100 text-gray-800 rounded-lg hover:bg-gray-200 transition-colors"
-            >
-              <ArrowLeft size={20} />
-              Voltar para lista
-            </button>
-          ) : (
-            <button
-              onClick={handleCreate}
-              className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-            >
-              <Plus size={20} />
-              Novo Site
-            </button>
-          )}
+          <p className="page-header-description">Cadastro e gerenciamento de sites normais e core</p>
         </div>
+        {isFormOpen ? (
+          <div className="card">
+            <div className="control-panel mb-6">
+              <div className="flex justify-end">
+                <button
+                  onClick={() => { setIsFormOpen(false); setSelectedSite(null); }}
+                  className="btn btn-secondary flex items-center gap-2"
+                >
+                  <ArrowLeft size={20} />
+                  Voltar para lista
+                </button>
+              </div>
+            </div>
+            <SiteForm
+              site={selectedSite}
+              onSubmit={handleSubmit}
+              onCancel={() => { setIsFormOpen(false); setSelectedSite(null); }}
+            />
+          </div>
+        ) : (
+          <>
+            {/* Estatísticas */}
+            <div className="stats-panel mb-6">
+              <div className="stats-container">
+                <div className="stat-item">
+                  <div className="stat-value">{sites.length}</div>
+                  <div className="stat-label">Total de Sites</div>
+                </div>
+                <div className="stat-item">
+                  <div className="stat-value text-red-600">
+                    {sites.filter(s => s.tipo_site === 'core').length}
+                  </div>
+                  <div className="stat-label">Sites Core</div>
+                </div>
+                <div className="stat-item">
+                  <div className="stat-value text-primary-600">
+                    {sites.filter(s => s.tipo_site === 'normal').length}
+                  </div>
+                  <div className="stat-label">Sites Normais</div>
+                </div>
+              </div>
+              <div className="action-buttons">
+                <button
+                  onClick={handleCreate}
+                  className="btn btn-primary btn-icon"
+                  title="Novo Site"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>Novo</span>
+                </button>
+              </div>
+            </div>
+  
+            <DataTable
+              data={sites}
+              columns={columns}
+              loading={loading}
+              rowActions={(site) => [
+                <ActionButton
+                  key="edit"
+                  icon={<Edit size={14} />}
+                  onClick={() => handleEdit(site)}
+                  variant="secondary"
+                  title="Editar site"
+                />,
+                <ActionButton
+                  key="delete"
+                  icon={<Trash2 size={14} />}
+                  onClick={() => handleDelete(site)}
+                  variant="danger"
+                  title="Excluir site"
+                />
+              ]}
+            />
+          </>
+        )}
+  
+        <ConfirmDialog
+          isOpen={isDeleteDialogOpen}
+          onClose={() => {
+            setIsDeleteDialogOpen(false);
+            setSelectedSite(null);
+          }}
+          onConfirm={confirmDelete}
+          title="Excluir Site"
+          message={`Tem certeza que deseja excluir o site "${selectedSite?.nome}"? Esta ação não pode ser desfeita.`}
+          confirmText="Excluir"
+          cancelText="Cancelar"
+          variant="danger"
+        />
       </div>
-      {isFormOpen ? (
-        <div className="bg-white p-4 rounded-lg shadow">
-          <SiteForm
-            site={selectedSite}
-            onSubmit={handleSubmit}
-            onCancel={() => { setIsFormOpen(false); setSelectedSite(null); }}
-          />
-        </div>
-      ) : (
-        <>
-          {/* Estatísticas */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-            <div className="bg-white p-4 rounded-lg shadow">
-              <div className="text-sm text-gray-600">Total de Sites</div>
-              <div className="text-2xl font-bold text-gray-900">{sites.length}</div>
-            </div>
-            <div className="bg-white p-4 rounded-lg shadow">
-              <div className="text-sm text-gray-600">Sites Core</div>
-              <div className="text-2xl font-bold text-red-600">
-                {sites.filter(s => s.tipo_site === 'core').length}
-              </div>
-            </div>
-            <div className="bg-white p-4 rounded-lg shadow">
-              <div className="text-sm text-gray-600">Sites Normais</div>
-              <div className="text-2xl font-bold text-blue-600">
-                {sites.filter(s => s.tipo_site === 'normal').length}
-              </div>
-            </div>
-          </div>
-
-          <DataTable
-            data={sites}
-            columns={columns}
-            actions={actions}
-            loading={loading}
-            emptyMessage="Nenhum site cadastrado"
-          />
-        </>
-      )}
-
-      <ConfirmDialog
-        isOpen={isDeleteDialogOpen}
-        onClose={() => {
-          setIsDeleteDialogOpen(false);
-          setSelectedSite(null);
-        }}
-        onConfirm={confirmDelete}
-        title="Excluir Site"
-        message={`Tem certeza que deseja excluir o site "${selectedSite?.nome}"? Esta ação não pode ser desfeita.`}
-        confirmText="Excluir"
-        cancelText="Cancelar"
-        variant="danger"
-      />
     </div>
   );
 }

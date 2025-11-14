@@ -1,363 +1,196 @@
-# 🎯 RedeMan - Sistema de Gerenciamento de Migração Switches Huawei
+# RedeMan - Sistema de Gerenciamento de Migração Switches Huawei
 
-## 📋 Sobre o Projeto
+Sistema refatorado para funcionar apenas na porta 3000, sem dependências de PHP, Apache ou banco de dados externo.
 
-Sistema desenvolvido para a **V2MR - NUVEMTECH** para gerenciar a migração de 223 agências do Banco do Brasil, substituindo switches Cisco por Huawei.
-
-**Cliente:** Banco do Brasil  
-**Parceiros:** ZOOMTECH (supervisão técnica) + BBTS (execução física)
-
----
-
-## 🏗️ Stack Tecnológica
-
-- **Backend:** PHP 8.2+ (Laravel 11)
-- **Frontend:** React 18+ (Vite)
-- **Styling:** Tailwind CSS 3+
-- **Database:** PostgreSQL 16+
-- **Auth:** JWT (Laravel Sanctum)
-- **API:** RESTful
-
----
-
-## 🚀 Instalação e Configuração
+## 🚀 Execução Rápida
 
 ### Pré-requisitos
+- Node.js 18+ instalado
+- npm ou yarn
 
-- Docker e Docker Compose
-- Node.js 20+
-- PHP 8.2+
-- Composer
+### Instalação e Execução
 
-### Passo 1: Clone o Repositório
+1. **Navegar para o diretório do frontend:**
+   ```bash
+   cd frontend
+   ```
 
-```bash
-git clone <repository-url>
-cd redeman-project
+2. **Instalar dependências:**
+   ```bash
+   npm install
+   ```
+
+3. **Executar o sistema:**
+   ```bash
+   npm run dev
+   ```
+
+4. **Acessar o sistema:**
+   - Abra o navegador em: `http://localhost:3000`
+   - Login padrão:
+     - **Email:** admin@redeman.com
+     - **Senha:** redeman123
+
+## 📋 Funcionalidades
+
+### ✅ Sistema Atual
+- **Dashboard** com visão geral do sistema
+- **Gestão de Sites** (crud completo)
+- **Gestão de Switches** (crud completo)
+- **Gestão de Usuários** (crud completo)
+- **Gestão de Projetos** (crud completo)
+- **Gestão de Tarefas** (crud completo)
+- **Import/Export** de dados (CSV/JSON)
+- **Sistema de Disponibilidades**
+- **Gestão de Agenda Semanal**
+- **Sistema de autenticação local**
+- **Persistência de dados no navegador** (IndexedDB)
+
+### 📊 Dados de Exemplo
+O sistema vem com dados de exemplo pré-carregados:
+- Usuário administrador
+- Site de exemplo (Campus Brasília)
+- Projetos e tarefas de demonstração
+
+## 🏗️ Arquitetura
+
+### Antes (Complexa)
+```
+Frontend (React) → API (PHP/Laravel) → PostgreSQL + Docker
+                ↓
+        Apache/Nginx Server
 ```
 
-### Passo 2: Configure o Backend
-
-```bash
-cd backend
-cp .env.example .env
-composer install
-php artisan key:generate
-php artisan migrate
-php artisan db:seed
+### Agora (Simplificada)
+```
+Frontend (React) → Service Layer (JavaScript) → IndexedDB (Browser)
+                ↓
+              localhost:3000
 ```
 
-### Passo 3: Configure o Frontend
+## 🔧 Tecnologias
 
-```bash
-cd ../frontend
-npm install
-```
+- **Frontend:** React 18 + Vite
+- **UI:** Tailwind CSS + Flowbite
+- **Persistência:** IndexedDB + localStorage
+- **Build:** Vite
+- **Deploy:** Nenhum servidor externo necessário
 
-### Passo 4: Inicie os Serviços com Docker
-
-```bash
-# Na raiz do projeto
-docker-compose up -d
-```
-
-### Passo 5: Acesse o Sistema
-
-- **Frontend:** http://localhost:3000
-- **Backend API:** http://localhost:8000/api
-- **PostgreSQL:** localhost:5432
-
----
-
-## 🔑 Credenciais Padrão
+## 📁 Estrutura do Projeto
 
 ```
-Email: admin@v2mr.com
-Senha: Admin@123
-```
-
----
-
-## 📦 Estrutura do Projeto
-
-```
-redeman-project/
-├── backend/                 # Laravel API
-│   ├── app/
-│   │   ├── Http/
-│   │   │   ├── Controllers/
-│   │   │   ├── Requests/
-│   │   │   └── Resources/
-│   │   ├── Models/
-│   │   └── Services/       # Lógica de negócio
-│   ├── database/
-│   │   ├── migrations/
-│   │   └── seeders/
-│   └── routes/
-│       └── api.php
-│
-├── frontend/               # React App
+c:/projetos/pipeline/
+├── frontend/              # Aplicação React completa
 │   ├── src/
-│   │   ├── components/
-│   │   ├── contexts/
-│   │   ├── services/
-│   │   └── pages/
-│   └── package.json
-│
-└── docker-compose.yml
+│   │   ├── components/    # Componentes React
+│   │   ├── pages/         # Páginas do sistema
+│   │   ├── services/      # Services locais (API simulada)
+│   │   └── App.jsx        # App principal
+│   ├── public/            # Arquivos públicos
+│   └── package.json       # Dependências
+├── docs/                  # Documentação adicional
+└── README.md              # Este arquivo
 ```
 
----
+## 🔐 Autenticação
 
-## 📥📤 Sistema de Import/Export
+O sistema possui um sistema de autenticação local simples:
+- **Token:** Armazenado no localStorage
+- **Sessão:** Mantida durante o uso
+- **Validação:** Local, sem servidor
 
-### Funcionalidades Disponíveis
+## 💾 Dados
 
-O sistema possui import/export para:
-- ✅ **Usuários** (Analistas V2MR)
-- ✅ **Agências BB**
-- ✅ **Switches**
-- ✅ **Fluxos** (Equipes Externas)
+### Persistência
+- **IndexedDB:** Para dados estruturados (usuários, sites, projetos, etc.)
+- **localStorage:** Para sessão e configurações
+- **Dados de exemplo:** Carregados automaticamente na primeira execução
 
-### Como Usar
+### Backup e Restauração
+- **Export:** Funcionalidade de exportar dados em CSV/JSON
+- **Import:** Funcionalidade de importar dados
+- **Reset:** Limpeza completa da base de dados
 
-#### 1. Baixar Template
+## 🚀 Deploy
 
-1. Acesse a lista do CRUD desejado
-2. Clique em **[⬇️ Baixar Template]**
-3. Escolha o formato (CSV ou JSON)
-4. Clique em **[Download]**
-
-#### 2. Preencher Dados
-
-Edite o arquivo baixado com os dados desejados, respeitando:
-- Headers/estrutura do template
-- Formatos de dados (emails, datas, enums)
-- Campos obrigatórios
-
-#### 3. Importar Dados
-
-1. Na lista do CRUD, clique em **[⬆️ Importar]**
-2. Arraste o arquivo ou clique para selecionar
-3. Configure opções:
-   - `Substituir duplicados`: Atualiza registros existentes
-   - `Ignorar erros`: Continua importação mesmo com erros
-4. Clique em **[Próximo]**
-5. Visualize o preview da importação
-6. Confirme ou baixe o log de erros (se houver)
-7. Clique em **[Importar]**
-
-### Validações Automáticas
-
-O sistema valida automaticamente:
-- ✓ Formato de email
-- ✓ Campos obrigatórios
-- ✓ Duplicados (por email/código)
-- ✓ Valores de enum válidos
-- ✓ Formatos de data
-- ✓ Relacionamentos (ex: agencia_codigo existe?)
-
-### Formatos de Template
-
-#### Usuários (CSV)
-```csv
-nome,email,cargo,nivel,certificacao,disponibilidade,modalidade,status
-João Silva,joao@v2mr.com,analista,pleno,CCNA,Integral,remoto,ativo
-```
-
-#### Agências (CSV)
-```csv
-codigo,nome,cidade,estado,endereco,qtd_switches,data_prevista,status
-1227-0,Ag Centro,São Paulo,SP,Av Paulista 1000,4,2025-12-01,aguardando
-```
-
-#### Switches (CSV)
-```csv
-numero_serie,modelo,hostname,agencia_codigo,role,status,vrp_version,pat_version,observacoes
-SN123456,S5735-S24T4X,SW-AG1227-01,1227-0,access,estoque,V200R022C00,2.1.0,Novo
-```
-
----
-
-## 🧪 Testes
-
-### Backend
-
+### Desenvolvimento
 ```bash
-cd backend
-
-# Testar autenticação
-curl -X POST http://localhost:8000/api/login \
-  -H "Content-Type: application/json" \
-  -d '{"email":"admin@v2mr.com","password":"Admin@123"}'
-
-# Ver logs
-tail -f storage/logs/laravel.log
-```
-
-### Frontend
-
-```bash
-cd frontend
-
-# Desenvolvimento
 npm run dev
+```
 
-# Build
+### Produção
+```bash
 npm run build
-
-# Preview
 npm run preview
 ```
 
----
+O build gerado em `dist/` pode ser servido por qualquer servidor web estático.
 
-## 🐳 Comandos Docker
+## 🛠️ Configurações
 
-```bash
-# Iniciar serviços
-docker-compose up -d
+### Variáveis de Ambiente (Frontend)
+- `VITE_API_URL`: Não utilizada mais (dados são locais)
+- Sistema funciona 100% offline
 
-# Ver logs
-docker-compose logs -f
+### Configurações Vite
+- **Porta:** 3000 (configurado para localhost apenas)
+- **Proxy:** Removido (não necessário)
+- **Hot Reload:** Ativo para desenvolvimento
 
-# Parar serviços
-docker-compose down
-
-# Reconstruir containers
-docker-compose up -d --build
-```
-
----
-
-## 📊 Banco de Dados
-
-### Modelos Principais
-
-1. **users** - Analistas V2MR
-2. **agencias** - Agências BB
-3. **switches** - Switches Huawei
-4. **fluxos** - Processo de migração
-5. **fluxo_equipes** - Equipes externas (Zoomtech/BBTS)
-6. **fluxo_anexos** - Arquivos do fluxo
-
-### Seeds Disponíveis
+## 📝 Comandos
 
 ```bash
-php artisan db:seed --class=UserSeeder       # Usuário admin
-php artisan db:seed --class=AgenciaSeeder    # 5 agências exemplo
-php artisan db:seed --class=SwitchSeeder     # 10 switches exemplo
+# Desenvolvimento
+npm run dev          # Executar em modo desenvolvimento
+npm run build        # Gerar build de produção
+npm run preview      # Visualizar build de produção
+npm run lint         # Verificar código com ESLint
 ```
 
----
+## 🔄 Migração de Dados
 
-## 🔐 Níveis de Acesso
+Se você possui dados do sistema anterior (com PHP/PostgreSQL):
 
-| Perfil | Permissões |
-|--------|------------|
-| **Admin** | CRUD completo, gerencia usuários, aprova migrações |
-| **Coordenador** | Visualiza tudo, edita fluxos e agências |
-| **Analista** | Visualiza tudo, edita apenas seus fluxos |
-| **Visualizador** | Apenas leitura, dashboard e relatórios |
+1. **Exportar dados** do sistema antigo via interface web
+2. **Importar dados** no novo sistema usando a funcionalidade de import
+3. **Verificar integridade** dos dados importados
 
----
+## 🐛 Solução de Problemas
 
-## 📝 Logs e Debug
-
-Todos os controllers possuem logs detalhados:
-
-```php
-// Exemplo de log no backend
-Log::info('Iniciando importação de usuários', [
-    'arquivo' => $nomeArquivo,
-    'registros' => count($dados)
-]);
-```
-
-Para ver logs em tempo real:
-
+### Porta 3000 em uso
 ```bash
-# Backend
-tail -f backend/storage/logs/laravel.log
+# Windows
+netstat -ano | findstr :3000
+taskkill /PID <PID_DO_PROCESSO> /F
 
-# Frontend (console do browser)
-F12 > Console
+# Ou alterar porta no vite.config.js
 ```
 
----
+### Dados não persistem
+- Verificar se IndexedDB está habilitado no navegador
+- Limpar dados: usar função "Reset Database" na interface
 
-## 🆘 Troubleshooting
-
-### Backend não inicia
-```bash
-php artisan config:clear
-php artisan cache:clear
-php artisan route:clear
-```
-
-### Banco de dados não conecta
-```bash
-# Verifique se o PostgreSQL está rodando
-docker-compose ps
-
-# Recrie o banco
-php artisan migrate:fresh --seed
-```
-
-### Frontend não carrega
-```bash
-# Limpe cache do npm
-rm -rf node_modules package-lock.json
-npm install
-```
-
----
-
-## 📚 Documentação da API
-
-### Endpoints de Import/Export
-
-#### Baixar Template
-```
-GET /api/{model}/template?format=csv
-GET /api/{model}/template?format=json
-```
-
-#### Importar Dados
-```
-POST /api/{model}/import
-Body: multipart/form-data
-- file: arquivo CSV ou JSON
-- replace_duplicates: boolean
-- ignore_errors: boolean
-```
-
-#### Exportar Dados
-```
-GET /api/{model}/export?format=csv
-GET /api/{model}/export?format=json
-```
-
-Onde `{model}` pode ser: `users`, `agencias`, `switches`, `fluxos`
-
----
-
-## 🤝 Contribuindo
-
-1. Crie uma branch: `git checkout -b feature/nova-funcionalidade`
-2. Commit suas mudanças: `git commit -m 'Adiciona nova funcionalidade'`
-3. Push para a branch: `git push origin feature/nova-funcionalidade`
-4. Abra um Pull Request
-
----
+### Performance
+- O sistema é otimizado para uso local
+- Dados são carregados sob demanda
+- Cache automático para melhor performance
 
 ## 📞 Suporte
 
-**Desenvolvedor:** V2MR - NUVEMTECH  
-**Email:** suporte@v2mr.com
+Para questões sobre a nova arquitetura:
+1. Verificar console do navegador para erros
+2. Confirmar versão do Node.js (18+)
+3. Reinstalar dependências: `rm -rf node_modules && npm install`
+
+## 🎯 Próximos Passos
+
+- [ ] Implementar PWA (Progressive Web App)
+- [ ] Adicionar mais funcionalidades de relatórios
+- [ ] Melhorar sistema de notificações
+- [ ] Implementar sincronização em nuvem (opcional)
 
 ---
 
-## 📄 Licença
-
-Este projeto é proprietário da V2MR - NUVEMTECH.
+**Versão:** 2.0 (Arquitetura Simplificada)
+**Data:** 2025-01-13
+**Tecnologia:** React + IndexedDB (Sem Backend PHP)

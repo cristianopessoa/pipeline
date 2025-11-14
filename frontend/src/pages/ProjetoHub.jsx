@@ -1,15 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-
-### 3. Adição da Rota no `App.jsx`
-
-Finalmente, adicionamos a rota para que a URL `/projeto/:projetoId/checklist` renderize o novo formulário.
-
-```diff
---- a/c:\projetos\pipeline\frontend\src\App.jsx
-+++ b/c:\projetos\pipeline\frontend\src\App.jsx
 import { FaClipboardList, FaTools, FaTasks, FaRocket } from 'react-icons/fa';
-import api from '../services/api'; // Importando o serviço de API
+import api from '../services/api';
 
 const faseInfo = {
   planejamento: { icon: <FaClipboardList size={40} />, title: 'Planejamento', color: 'bg-blue-500', description: 'Definir escopo, objetivos e riscos do projeto.' },
@@ -34,15 +26,19 @@ const FaseCard = ({ fase, onClick, status, isPreviousComplete }) => {
   return (
     <div
       onClick={handleCardClick}
-      className={`p-6 rounded-lg shadow-lg text-white cursor-pointer transform hover:scale-105 transition-transform duration-300 ${color}`}
+      className={`group block rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition-shadow p-6 cursor-pointer ${color} text-white`}
     >
-      <div className="flex items-center mb-4">
-        {icon}
-        <h2 className="text-2xl font-bold ml-4">{title}</h2>
-      </div>
-      <p className="mb-4">{description}</p>
-      <div className="text-right font-semibold">
-        Status: <span className="font-bold uppercase">{status || 'Não Iniciado'}</span>
+      <div className="flex items-start mb-4">
+        <div className="mr-4 p-3 rounded-lg bg-white/20">
+          {icon}
+        </div>
+        <div className="flex-1">
+          <h2 className="text-2xl font-bold">{title}</h2>
+          <p className="text-white/80 mb-3">{description}</p>
+          <div className="text-right font-semibold">
+            Status: <span className="font-bold uppercase">{status || 'Não Iniciado'}</span>
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -105,23 +101,34 @@ const ProjetoHub = () => {
   const fases = ['planejamento', 'preparacao', 'checklist', 'implantacao'];
 
   if (loading) {
-    return <div className="text-center p-8">Carregando dados do projeto...</div>;
+    return (
+      <div className="page-container">
+        <div className="loading-container">
+          <Loader className="loading-spinner" />
+          <span className="loading-text">Carregando dados do projeto...</span>
+        </div>
+      </div>
+    );
   }
 
   return (
-    <div className="container mx-auto p-8">
-      <h1 className="text-4xl font-bold mb-8 text-center">{projeto?.nome}</h1>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-        {fases.map((fase, index) => (
-          <FaseCard
-            key={fase}
-            fase={fase}
-            status={fasesStatus[fase] || 'Não Iniciado'}
-            // Simplificando a lógica de "fase anterior completa" por enquanto
-            isPreviousComplete={true} 
-            onClick={() => navigate(`/projeto/${projetoId}/${fase}`)}
-          />
-        ))}
+    <div className="page-container">
+      <div className="max-w-7xl mx-auto">
+        <div className="page-header">
+          <h1 className="page-header-text">{projeto?.nome}</h1>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {fases.map((fase, index) => (
+            <FaseCard
+              key={fase}
+              fase={fase}
+              status={fasesStatus[fase] || 'Não Iniciado'}
+              // Simplificando a lógica de "fase anterior completa" por enquanto
+              isPreviousComplete={true} 
+              onClick={() => navigate(`/projeto/${projetoId}/${fase}`)}
+            />
+          ))}
+        </div>
       </div>
     </div>
   );

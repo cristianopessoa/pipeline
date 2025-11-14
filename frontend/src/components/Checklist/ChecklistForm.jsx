@@ -145,7 +145,7 @@ export default function ChecklistForm({ data, projeto, onSubmit, onCancel }) {
               <div className="w-32 h-2 bg-gray-200 rounded-full overflow-hidden">
                 <div
                   className={`h-full transition-all ${
-                    completionPercentage === 100 ? 'bg-green-500' : 'bg-blue-500'
+                  completionPercentage === 100 ? 'bg-green-500' : 'bg-primary-500'
                   }`}
                   style={{ width: `${completionPercentage}%` }}
                 />
@@ -166,7 +166,7 @@ export default function ChecklistForm({ data, projeto, onSubmit, onCancel }) {
                   type="checkbox"
                   checked={formData[sectionKey][item.key] || false}
                   onChange={() => handleCheckboxChange(sectionKey, item.key)}
-                  className="mt-1 w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+              className="mt-1 w-4 h-4 text-primary-600 border-gray-300 rounded focus:ring-primary-500"
                 />
                 <span className="text-sm text-gray-700">{item.label}</span>
               </label>
@@ -297,7 +297,7 @@ export default function ChecklistForm({ data, projeto, onSubmit, onCancel }) {
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       {/* Informações Gerais */}
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+          <div className="bg-primary-50 border border-primary-200 rounded-lg p-4">
         <h3 className="font-bold text-gray-900 mb-4">Informações Gerais</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
@@ -310,7 +310,7 @@ export default function ChecklistForm({ data, projeto, onSubmit, onCancel }) {
               value={formData.nome_tecnico_bbts}
               onChange={handleChange}
               required
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500"
             />
           </div>
           <div>
@@ -323,7 +323,7 @@ export default function ChecklistForm({ data, projeto, onSubmit, onCancel }) {
               value={formData.data_checklist}
               onChange={handleChange}
               required
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500"
             />
           </div>
           <div>
@@ -335,7 +335,7 @@ export default function ChecklistForm({ data, projeto, onSubmit, onCancel }) {
               name="data_agendamento_migracao"
               value={formData.data_agendamento_migracao}
               onChange={handleChange}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500"
             />
           </div>
           <div>
@@ -347,7 +347,7 @@ export default function ChecklistForm({ data, projeto, onSubmit, onCancel }) {
               name="qtd_equipamentos"
               value={formData.qtd_equipamentos}
               onChange={handleChange}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500"
             />
           </div>
           <div className="md:col-span-2">
